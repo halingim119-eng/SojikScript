@@ -10,9 +10,6 @@ if GuiService:IsTenFootInterface() then
     device = "콘솔"
 elseif UserInputService.TouchEnabled then
     device = "모바일"
-    if workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.X >= 1000 then
-        device = "태블릿"
-    end
 elseif UserInputService.KeyboardEnabled then
     device = "컴퓨터"
 end
@@ -35,6 +32,11 @@ task.spawn(function()
     end
 end)
 
+local function good(response)
+    local code = tonumber(response.StatusCode or response.Status or 0)
+    return code >= 200 and code < 300
+end
+
 local keyResponse = request({
     Url = "https://keynamesojik.netlify.app/",
     Method = "GET",
@@ -42,11 +44,6 @@ local keyResponse = request({
         ["Accept"] = "text/plain"
     }
 })
-
-local function good(response)
-    local code = tonumber(response.StatusCode or response.Status or 0)
-    return code >= 200 and code < 300
-end
 
 if not good(keyResponse) then
     error("키 요청 실패: " .. tostring(keyResponse.StatusCode))
@@ -90,18 +87,22 @@ exports.handler = async (event) => {
 
     if (accept.includes("text/html")) {
         return {
-            statusCode: 200,
+            statusCode: 302,
             headers: {
-                "Content-Type": "text/html; charset=utf-8"
+                "Location": "https://sojik-byoueI-api.netlify.app/",
+                "Cache-Control": "no-store",
+                "Vary": "Accept"
             },
-            body: "<!DOCTYPE html><html><body></body></html>"
+            body: ""
         };
     }
 
     return {
         statusCode: 200,
         headers: {
-            "Content-Type": "text/plain; charset=utf-8"
+            "Content-Type": "text/plain; charset=utf-8",
+            "Cache-Control": "no-store",
+            "Vary": "Accept"
         },
         body: loader
     };
